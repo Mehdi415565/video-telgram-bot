@@ -13,17 +13,18 @@ bot = Bot(token=API_TOKEN)
 dp = Dispatcher()
 @dp.message(Command("start"))
 async def start_handler(message: Message):
-    await message.answer("YouTube link yuboring 🎥")
+    await message.answer("Video link yuboring 🎥 (YouTube, Instagram, TikTok, Facebook va boshqalar)")
 @dp.message()
 async def download_video(message: Message):
     url = message.text
-    if "youtube.com" not in url and "youtu.be" not in url:
-        await message.answer("❌ Faqat YouTube link yuboring")
+    if not url.startswith("http"):
+        await message.answer("❌ Iltimos video link yuboring")
         return
     await message.answer("⏳ Yuklanmoqda...")
     ydl_opts = {
-        "format": "best[ext=mp4]",
+        "format": "bestvideo+bestaudio/best",
         "outtmpl": "video.%(ext)s",
+        "merge_output_format": "mp4",
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
@@ -36,8 +37,8 @@ async def download_video(message: Message):
                 await message.answer_video(open(file, "rb"))
                 os.remove(file)
                 break
-    except Exception as e:
-        await message.answer("❌ Video yuklab bo‘lmadi")
+    except Exception:
+        await message.answer("❌ Video yuklab bo‘lmadi (platforma bloklagan bo‘lishi mumkin)")
 async def main():
     await dp.start_polling(bot)
 class Handler(BaseHTTPRequestHandler):
